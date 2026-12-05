@@ -1,0 +1,29 @@
+# Rust / Cargo
+/target/
+**/*.rs.bk
+
+# Node / Frontend tooling (if any)
+/node_modules/
+npm-debug.log*
+
+# Local secrets & user configuration (NEVER commit credentials)
+.env
+.env.*
+*.key
+*.pem
+*secret*
+*credential*
+config.json
+settings.local.json
+
+# Orchestration / temporary logs & OS artifacts
+.ekip/
+.DS_Store
+Thumbs.db
+*.log
+*.pdb
+
+/STIL.md
+/build/
+/scripts/
+/gen/

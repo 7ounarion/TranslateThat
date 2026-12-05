@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TranslateThat</title><link rel="stylesheet" href="styles.css"><script src="app.js" defer></script></head>
+<body>
+<main id="popup" class="card" hidden aria-live="polite">
+  <div class="source-row"><i class="dot"></i><span id="source"></span><span id="direction"></span></div>
+  <button id="translation" title="Çeviriyi kopyala">Çevriliyor...</button>
+  <div id="nuance" hidden></div><div id="engine-label" hidden></div><span id="copied" hidden>Kopyalandı ✓</span>
+</main>
+<main id="settings" class="panel" hidden>
+  <header><div><strong>TranslateThat</strong><span class="subtitle">Ayarlar</span></div><button id="close" class="icon" aria-label="Kapat">×</button></header>
+  <div class="row"><label for="theme">Görünüm</label><select id="theme"><option value="dark">Karanlık</option><option value="light">Aydınlık</option></select></div>
+  <div class="row"><label for="autostart">Başlangıçta çalıştır</label><input id="autostart" class="switch" type="checkbox" role="switch"></div>
+  <div class="section-title">Kısayollar <span id="paused"></span></div>
+  <div class="row"><label id="selection-label">Seçili metin</label><button id="shortcut-selection" class="shortcut" aria-labelledby="selection-label"></button></div>
+  <div class="row"><label id="ocr-label">Ekrandan oku</label><button id="shortcut-ocr" class="shortcut" aria-labelledby="ocr-label"></button></div>
+  <div class="section-title">Çeviri motoru</div>
+  <select id="engine" aria-label="Çeviri motoru"><option value="free">Google · Anahtarsız</option><option value="gemini">Gemini Flash (Ücretsiz AI)</option><option value="groq">Groq AI (Ücretsiz)</option><option value="local">Yerel AI</option></select>
+  <section id="api-setup" hidden>
+    <div class="setup-heading">API bağlantısı <span id="key-status"></span></div>
+    <button id="get-key" class="action">1. Ücretsiz Anahtar Al ↗</button>
+    <p class="help">Açılan sayfada 'Create API key' tuşuna basıp anahtarı kopyalayın.</p>
+    <button id="paste-key" class="action">2. Panodan Yapıştır ve Doğrula</button>
+    <details><summary>Elle gir</summary><div class="manual"><input id="manual-key" type="password" autocomplete="off" spellcheck="false" placeholder="API anahtarı" aria-label="API anahtarı"><button id="test-key">Doğrula</button></div></details>
+  </section>
+  <section id="local-setup" hidden><button id="detect-local" class="action">Yerel Modeli Otomatik Bul</button><p class="help" id="local-status">LM Studio veya Ollama sunucusunu başlatın.</p></section>
+  <p id="notice" role="status" hidden></p>
+  <footer>EN ↔ TR <span>Esc ile kapat</span></footer>
+</main>
+</body></html>
