@@ -1,63 +1,76 @@
 # TranslateThat
 
-A small Windows tray application for English ↔ Turkish translation. Translate selected text with **Alt+T**, or drag a screen region with **Alt+PrtSc** and recognize it with Windows OCR. The compact result card supports copying, dark/light themes, and explanations of idioms and slang when an AI provider is connected.
+TranslateThat, Windows sistem tepsisinde çalışan hafif bir masaüstü çeviri aracıdır. Seçili metni **Alt + T** ile, ekrandaki seçilemeyen görsel yazıları **Alt + PrtSc** ile anında çift yönlü **EN ↔ TR** çevirir.
 
-## Features
+![TranslateThat Arayüzü](docs/preview.png)
 
-- Selection capture with Unicode clipboard backup and restore.
-- Native screen selection across multiple monitors; Escape or right-click cancels.
-- Windows OCR runs locally. Only the recognized text is sent to the selected translation provider.
-- Automatic EN → TR / TR → EN direction.
-- Google GTX without a key, Gemini 3.8 Flash, Groq GPT-OSS 120B, or local LM Studio/Ollama.
-- Customizable global shortcuts, pause toggle, and optional startup registration.
-- Tray-only windows, compact settings panel, click-to-copy results.
+## Hızlı Kurulum (1 Dakika)
 
-Google GTX is an unofficial endpoint with no availability guarantee. Dictionary alternatives are not a substitute for contextual AI explanations. Cloud providers may enforce quotas, billing requirements, or regional availability; check their terms. A local model can translate without sending text to a cloud provider.
+**Seçenek A — Tek Tık Kurulum (Önerilen)**
 
-## Run
+[TranslateThat-Setup-v0.2.0.exe İndir](https://github.com/7ounarion/TranslateThat/releases/latest/download/TranslateThat-Setup-v0.2.0.exe)
 
-Windows 10/11 with Microsoft Edge WebView2 Runtime is required. Install an English or Turkish OCR language pack in Windows language settings if recognition is unavailable. Run `translate-that.exe`; right-click its tray icon → **Ayarlar...** to configure it. There is no taskbar window. Launching a second instance opens the existing settings panel.
+İndirip çift tıklayın. Kurulum bittiğinde uygulama sağ alttaki gizli simgelere yerleşir; görev çubuğunda ayrı bir pencere açılmaz. Windows SmartScreen “Bilinmeyen yayıncı” uyarısı çıkarsa **Ek bilgi → Yine de çalıştır** seçin.
 
-| Shortcut / action | Behavior |
+**Seçenek B — Kurulumsuz Taşınabilir ZIP**
+
+[TranslateThat-Portable-v0.2.0-win64.zip İndir](https://github.com/7ounarion/TranslateThat/releases/latest/download/TranslateThat-Portable-v0.2.0-win64.zip)
+
+ZIP dosyasını bir klasöre çıkarıp **translate-that.exe** dosyasını çalıştırın. **WebView2Loader.dll aynı klasörde kalmalıdır.**
+
+İlk çeviri için anahtar veya hesap gerekmez: metni seçip **Alt + T** tuşlarına basın.
+
+## Nasıl Kullanılır?
+
+| Kısayol veya işlem | Ne yapar? |
 | --- | --- |
-| Alt+T | Translate selected text |
-| Alt+PrtSc | Drag a region and translate recognized text |
-| Escape / right-click during selection | Cancel screen capture |
-| Escape / click outside the result | Hide the result |
-| Click the translation | Copy it to the clipboard |
+| **Alt + T** | Seçili İngilizce metni Türkçeye, Türkçe metni otomatik İngilizceye çevirir. Tek kelimelerde de yönü otomatik belirler. |
+| **Alt + PrtSc** | Spotify, video veya resim üzerindeki seçilemeyen yazıyı çerçeveye almanızı sağlar; Windows OCR yazıyı okur ve uygulama çevirir. |
+| **EN → TR ⇄** / **TR → EN ⇄** düğmesi veya **Tab** | Çevrilmiş metni tekrar İngilizceye veya ters yönde Türkçeye çevirir. |
+| Çeviri metnine **sol tık** | Çeviriyi panoya kopyalar. |
+| **Esc** veya kartın dışına tıklama | Çeviri kartını kapatır. |
+| Sağ alt tepsi simgesine **sağ tık → Ayarlar...** | Karanlık/aydınlık temayı, başlangıçta çalışmayı, kısayolları ve çeviri motorunu değiştirir. |
 
-Change shortcuts by clicking their buttons in settings and pressing a combination. Global shortcuts pause while recording; Escape cancels. Elevated applications may require matching application privileges for simulated copy to work. Clipboard restoration preserves Unicode text, not all rich clipboard formats.
+Tersine çeviri, karttaki son çeviri metnini kullanır. Örneğin İngilizceden Türkçeye çevirdiğiniz bir cümleyi **⇄** ile doğal İngilizceye geri çevirebilir, yeniden basarak yönü tekrar değiştirebilirsiniz.
 
-## Connect AI
+Ekran alanı seçerken **Esc** veya **sağ tık** işlemi iptal eder. Kısayolu değiştirmek için Ayarlar'daki ilgili düğmeye tıklayıp yeni tuş birleşimine basın; **Esc** ile vazgeçin. Tepsi menüsünden kısayolları duraklatabilir veya uygulamadan çıkabilirsiniz.
 
-1. Choose **Gemini Flash (Ücretsiz AI)** or **Groq AI (Ücretsiz)** in settings.
-2. Click **1. Ücretsiz Anahtar Al ↗** to open [Google AI Studio](https://aistudio.google.com/apikey) or [Groq Console](https://console.groq.com/keys).
-3. Create a key on the provider page and copy it.
-4. Click **2. Panodan Yapıştır ve Doğrula**. The app tests a real translation before saving it. Alternatively, use **Elle gir**.
+## Argo, Deyim ve Sokak Ağzı İçin Ücretsiz AI Bağlama (İsteğe Bağlı)
 
-For a local model, start the OpenAI-compatible server in LM Studio (port 1234) or Ollama (port 11434), load a model, choose **Yerel AI**, and click **Yerel Modeli Otomatik Bul**. The first responding server with a listed model is saved.
+Uygulama kurulumdan hemen sonra **anahtarsız Google** moduyla çalışır. Şarkı adları, deyimler ve argo için bağlamı açıklayan, doğal İngilizce alternatifler sunan bir AI motoru seçebilirsiniz.
 
-Settings and provider keys are stored in `%APPDATA%\TranslateThat\config.json`. The settings UI receives only masked key hints. Keys are stored as plain text on disk under your Windows account; protect that account and do not share this file. Cloud translation sends the selected/recognized text to the chosen provider. Missing Gemini/Groq credentials fall back to Google GTX with a setup reminder. OCR itself uses no cloud service. Autostart uses the current executable path under the current user's Windows Run registry key; turn it off before moving or deleting the executable.
+**Gemini 3.8 Flash veya Groq bağlamak için:**
 
-## Build
+1. Tepsi simgesine sağ tıklayıp **Ayarlar...** seçin.
+2. **Çeviri motoru** alanından **Gemini Flash (Ücretsiz AI)** veya **Groq AI (Ücretsiz)** seçin.
+3. **1. Ücretsiz Anahtar Al ↗** düğmesine basın. Açılan sağlayıcı sayfasında hesabınızla giriş yapın, **Create API key** ile anahtar oluşturup kopyalayın.
+4. Uygulamaya dönüp **2. Panodan Yapıştır ve Doğrula** düğmesine basın. Uygulama gerçek bir çeviriyle anahtarı doğrular ve kaydeder. “Bağlandı” bilgisini gördüğünüzde kullanıma hazırdır.
 
-Install Rust and the Windows build tools for your Rust target (MSVC Build Tools and Windows SDK for the standard Windows toolchain). WebView2 Runtime is required to run the app. From the repository root:
+Anahtar sayfaları: [Google AI Studio](https://aistudio.google.com/apikey) · [Groq Console](https://console.groq.com/keys). Ücretsiz kullanım sağlayıcının kota ve erişim koşullarına bağlıdır. Anahtarı isterseniz **Elle gir** alanından da ekleyebilirsiniz.
+
+**Tamamen çevrimdışı kullanım — LM Studio / Ollama:**
+
+1. LM Studio veya Ollama'da bir model indirip yükleyin.
+2. Yerel sunucuyu başlatın: LM Studio için `http://127.0.0.1:1234/v1`, Ollama için `http://127.0.0.1:11434/v1` adresindeki OpenAI uyumlu hizmet kullanılmalıdır.
+3. Ayarlar'da **Yerel AI → Yerel Modeli Otomatik Bul** seçin. Uygulama yanıt veren ilk sunucudaki modeli kaydeder.
+
+Model indirildikten ve yerel sunucu açıldıktan sonra çeviri için internet bağlantısı gerekmez.
+
+## Teknik Bilgiler, Gizlilik ve Kaynaktan Derleme
+
+**Gereksinimler ve mimari:** Windows 10/11 ve Microsoft Edge WebView2 gerekir. Uygulama Rust ve Tauri ile çalışır; kompakt kart ve ayarlar arayüzü HTML, CSS ve JavaScript kullanır. Metin seçimi pano üzerinden alınır; Unicode pano metni yedeklenip geri yüklenir. Zengin biçimli pano içeriklerinin tamamı korunmaz. Ekran alanı seçimi ve Windows OCR yerel çalışır. OCR kullanılamıyorsa Windows dil ayarlarından uygun İngilizce veya Türkçe OCR dil paketini yükleyin.
+
+**Gizlilik:** Ayarlar yalnızca `%APPDATA%\TranslateThat\config.json` dosyasında tutulur; API anahtarları arayüze maskeli gönderilir. Anahtarlar bu dosyada açık metin olarak saklandığından dosyayı paylaşmayın. Google, Gemini veya Groq kullanılırken yalnızca seçilen ya da OCR ile okunan metin ilgili çeviri servisine gönderilir; ekran görüntüsü gönderilmez. Yerel AI seçildiğinde metin bilgisayarınızdaki sunucuda işlenir. Gemini/Groq anahtarı eklenmemişse uygulama Google moduna döner ve bağlantı hatırlatması gösterir.
+
+**Çalışma ayrıntıları:** Anahtarsız Google GTX bağlantısı resmî bir API değildir; hizmetin kullanılabilirliği değişebilir. Başlangıçta çalışma, mevcut çalıştırılabilir dosyanın yolunu Windows kullanıcı başlangıç kaydına ekler. Taşınabilir klasörü taşımadan veya silmeden önce bu ayarı kapatın. Yönetici yetkisiyle çalışan bir uygulamadan metin almak için eşleşen yetkiler gerekebilir.
+
+**Kaynaktan derleme:** Rust, MSVC Build Tools ve Windows SDK kurulu olmalıdır. Proje kökünde çalıştırın:
 
 ```powershell
 cargo test
 cargo build --release
 ```
 
-Output: `target\release\translate-that.exe`. Unit tests exercise shortcut parsing (including the real `VK_SNAPSHOT` mapping), secret masking, configuration defaults, translation response parsing, local endpoint validation, and clipboard API key prefixes. Live provider and desktop workflows require a Windows session and configured services; they are not contacted by unit tests.
+Çalıştırılabilir dosya `target\release\translate-that.exe` altında oluşur. Birim testleri dil yönlendirmesini, yanıt ayrıştırmayı, kısayolları ve ayar güvenliğini denetler; canlı servis, OCR ve masaüstü etkileşimleri ayrıca Windows üzerinde denenmelidir.
 
-## Türkçe
-
-TranslateThat, Windows sistem tepsisinde çalışan EN ↔ TR çeviri ve ekran OCR aracıdır. **Alt+T** seçili metni, **Alt+PrtSc** fareyle seçilen ekran alanındaki yazıyı çevirir. Windows OCR yerel çalışır; çeviri için yalnızca metin seçili servise gönderilir. Argo, deyim açıklaması ve doğal İngilizce varyantlar için Gemini, Groq veya yerel AI seçin. Google anahtarsız modunda mevcut sözlük alternatifleri gösterilir.
-
-Kurulum: WebView2 Runtime ve uygun Windows OCR dil paketini yükleyin, uygulamayı çalıştırın ve tepsi simgesine sağ tıklayıp **Ayarlar...** seçin. Ücretsiz AI bağlantısı için motoru seçin → **1. Ücretsiz Anahtar Al ↗** → sağlayıcıda anahtar oluşturup kopyalayın → **2. Panodan Yapıştır ve Doğrula**. Sağlayıcıların ücretsiz kullanım kotaları ve koşulları geçerlidir. Yerel AI için LM Studio/Ollama sunucusunu başlatıp **Yerel Modeli Otomatik Bul** tuşuna basın.
-
-Tema, başlangıçta çalıştırma ve kısayollar ayarlardan değişir; tepsi menüsünden kısayollar duraklatılabilir veya uygulamadan çıkılabilir. Ayarlar yalnızca `%APPDATA%\TranslateThat\config.json` içinde tutulur; API anahtarları diskte açık metindir, arayüze maskeli gönderilir. Yukarıdaki PowerShell komutlarıyla test ve release derlemesi yapılır.
-
-## License
-
-[MIT](LICENSE).
+Lisans: [MIT](LICENSE).

@@ -130,6 +130,40 @@ fn publish_popup(app: &tauri::AppHandle, event: &str, payload: serde_json::Value
     };
 }
 #[tauri::command]
+async fn reverse_translate(
+    app: tauri::AppHandle,
+    text: String,
+    current_direction: String,
+) -> Result<(), String> {
+    if text.trim().is_empty() {
+        return Ok(());
+    }
+    let target = match current_direction.as_str() {
+        "EN → TR" => "en",
+        "TR → EN" => "tr",
+        _ => return Err("Geçersiz çeviri yönü.".into()),
+    };
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        if state.busy.swap(true, Ordering::SeqCst) {
+            return Ok(());
+        }
+        let _busy = Busy(&state.busy);
+        let result = (|| {
+            let cfg = snapshot(&state)?;
+            publish_popup(&app, "loading", serde_json::json!("Ters yönde çevriliyor…"));
+            translate::translate_directed(&text, Some(target), &cfg)
+        })();
+        match result {
+            Ok(result) => publish_popup(&app, "translation", serde_json::json!(result)),
+            Err(error) => publish_popup(&app, "translation-error", serde_json::json!(error)),
+        }
+        Ok(())
+    })
+    .await
+    .map_err(|_| "Tersine çeviri işlemi durdu.".to_owned())?
+}
+#[tauri::command]
 fn update_settings(
     app: tauri::AppHandle,
     state: State<AppState>,
@@ -377,6 +411,12 @@ fn show_settings(app: &tauri::AppHandle, focus: bool) {
         }
     }
 }
+struct Busy<'a>(&'a AtomicBool);
+impl Drop for Busy<'_> {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::SeqCst);
+    }
+}
 fn trigger(app: tauri::AppHandle, id: u32) {
     std::thread::spawn(move || {
         let state = app.state::<AppState>();
@@ -385,12 +425,6 @@ fn trigger(app: tauri::AppHandle, id: u32) {
             || state.busy.swap(true, Ordering::SeqCst)
         {
             return;
-        }
-        struct Busy<'a>(&'a AtomicBool);
-        impl Drop for Busy<'_> {
-            fn drop(&mut self) {
-                self.0.store(false, Ordering::SeqCst);
-            }
         }
         let state = app.state::<AppState>();
         let _busy = Busy(&state.busy);
@@ -483,6 +517,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             get_config_view,
             get_popup_state,
+            reverse_translate,
             update_settings,
             update_shortcuts,
             set_recording_shortcut,

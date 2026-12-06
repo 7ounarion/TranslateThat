@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 const popup=new URLSearchParams(location.search).get('view')==='popup';
 document.documentElement.style.setProperty('--max-translation-height',Math.max(100,screen.availHeight*.52)+'px');
 document.documentElement.style.setProperty('--max-nuance-height',Math.max(60,screen.availHeight*.22)+'px');
-let config,recording=null,timer,recordTimer,setupBusy=false,translation='';
+let config,recording=null,timer,recordTimer,setupBusy=false,translation='',currentDirection='',reverseBusy=false;
 $(popup?'popup':'settings').hidden=false;
 function resize(){requestAnimationFrame(()=>invoke('resize_content',{height:$(popup?'popup':'settings').getBoundingClientRect().height}).catch(console.error));}
 function notice(text,ok=false){$('notice').hidden=!text;$('notice').textContent=String(text);$('notice').classList.toggle('success',ok);resize();}
@@ -30,29 +30,42 @@ let committing=false;
 async function captureShortcut(e){if(!recording||committing)return;e.preventDefault();e.stopPropagation();if(e.key==='Escape'){await cancelRecording();return;}const value=shortcut(e);if(!value)return;committing=true;
  const selection=recording==='selection'?value:config.shortcut_selection,ocr=recording==='ocr'?value:config.shortcut_ocr;
  try{await invoke('update_shortcuts',{selection,ocr});config=await invoke('get_config_view');notice('Kısayol kaydedildi.',true);}catch(err){notice(err);}finally{await cancelRecording();committing=false;}}
-document.addEventListener('keydown',e=>{if(recording){captureShortcut(e);return;}if(e.key==='Escape')invoke('hide_window').catch(console.error);},true);
+document.addEventListener('keydown',e=>{if(recording){captureShortcut(e);return;}if(popup&&e.key==='Tab'&&translation){e.preventDefault();if(!e.repeat)reverseTranslation();return;}if(e.key==='Escape')invoke('hide_window').catch(console.error);},true);
 // Some Windows keyboards deliver PrintScreen only on keyup.
 document.addEventListener('keyup',e=>{if(recording&&(e.key==='PrintScreen'||e.code==='PrintScreen'))captureShortcut(e);},true);
 window.addEventListener('blur',()=>{if(recording)cancelRecording();if(!popup)$('manual-key').value='';});
 async function testKey(manual){if(setupBusy)return;setupBusy=true;const provider=config.engine;const manualKey=manual?$('manual-key').value:null;$('manual-key').value='';$('paste-key').disabled=true;$('test-key').disabled=true;notice('Anahtar doğrulanıyor...');
  try{const result=await invoke('paste_and_test_api_key',{provider,manualKey});notice(result,true);}catch(e){notice(e);}finally{setupBusy=false;$('paste-key').disabled=false;$('test-key').disabled=false;}}
 let popupRevision=0;
+async function reverseTranslation(){
+ if(!popup||!translation||!currentDirection||reverseBusy)return;
+ reverseBusy=true;$('direction').disabled=true;
+ try{await invoke('reverse_translate',{text:translation,currentDirection:currentDirection});}
+ catch(e){$('engine-label').textContent=String(e);$('engine-label').hidden=false;resize();}
+ finally{reverseBusy=false;$('direction').disabled=!translation;}
+}
 function renderPopup(state){
  if(!state||!['loading','translation','translation-error'].includes(state.event))return;
  if(!Number.isSafeInteger(state.revision)||state.revision<=popupRevision)return;
  popupRevision=state.revision;
  translation='';
+ currentDirection='';
  $('copied').hidden=true;
  $('engine-label').hidden=true;
  $('engine-label').textContent='';
  $('source').textContent='';
  $('direction').textContent='';
+ $('direction').disabled=true;
+ $('direction').hidden=true;
  $('nuance').hidden=true;
  if(state.event==='translation'){
    const r=state.payload;
    translation=r.translation;
    $('source').textContent=r.source_text;
-   $('direction').textContent=r.direction;
+   currentDirection=r.direction;
+   $('direction').textContent=r.direction+' ⇄';
+   $('direction').disabled=reverseBusy;
+   $('direction').hidden=false;
    $('translation').textContent=r.translation;
    $('nuance').textContent=r.nuance;
    $('nuance').hidden=!r.nuance;
@@ -68,6 +81,7 @@ async function init(){
    await listen(event,e=>renderPopup(e.payload));
  }
  renderPopup(await invoke('get_popup_state'));
+ $('direction').onclick=reverseTranslation;
  $('translation').onclick=async()=>{if(!translation)return;try{await invoke('copy_translation',{text:translation});$('copied').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('copied').hidden=true,1500);}catch(e){$('engine-label').textContent=String(e);$('engine-label').hidden=false;resize();}};
  }else{
  await listen('notice',e=>notice(e.payload));await listen('recording-cancelled',()=>cancelRecording());
